@@ -129,6 +129,12 @@ and runs both test suites:
 ./verify_clone.sh
 ```
 
+`./verify_all.sh` checks the whole stack in one pass: the services come up,
+the operator endpoints are authenticated, the binding is loopback-only, the
+relay suite passes, the payload's own transport drives the same relay, every
+source file compiles, and the APK's signature, package, permissions, dex
+contents and manifest are all valid.
+
 Two more suites exercise the device side without a handset:
 
 ```bash
@@ -138,6 +144,9 @@ cd relay/harness
 
 # Compiles every payload source against android.jar in seconds
 cd android && ./compile_check.sh
+
+# Validates the built APK's manifest
+cd android && python3 verify_manifest.py
 ```
 
 ## Command set
