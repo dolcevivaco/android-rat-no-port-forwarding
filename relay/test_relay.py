@@ -28,7 +28,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 RELAY = os.environ.get("RELAY_URL", "http://127.0.0.1:8443")
 CONSOLE = os.environ.get("CONSOLE_URL", "http://127.0.0.1:8080")
 TOKEN = "demo-operator-token-change-me"
-DB = os.path.join(HERE, "relay_state.db")
+# The database the relay under test is actually using. The override matters
+# when a second relay is running against its own database.
+DB = os.environ.get("RAT_RELAY_DB") or os.path.join(HERE, "relay_state.db")
 
 failures = []
 

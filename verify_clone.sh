@@ -56,29 +56,55 @@ echo "    permission count: $("$BT/aapt2" dump badging "$APK" 2>/dev/null | grep
 echo
 echo "==> Running the relay test suite from the clone"
 cd "$WORK/relay"
-python3 relay.py > /tmp/clone_relay.log 2>&1 &
+# Use dedicated ports and a dedicated database so the clone's relay cannot
+# collide with a relay the developer already has running, and so the test
+# reads the same database the clone's relay writes to.
+CLONE_RELAY_PORT=9443
+CLONE_CONSOLE_PORT=9080
+CLONE_DB="$WORK/relay/relay_state.db"
+
+RAT_RELAY_DB="$CLONE_DB" python3 relay.py --port "$CLONE_RELAY_PORT" \
+  > /tmp/clone_relay.log 2>&1 &
 RELAY_PID=$!
 sleep 3
-python3 console.py > /tmp/clone_console.log 2>&1 &
+RAT_RELAY_URL="http://127.0.0.1:$CLONE_RELAY_PORT" \
+RAT_CONSOLE_PORT="$CLONE_CONSOLE_PORT" \
+  python3 console.py > /tmp/clone_console.log 2>&1 &
 CONSOLE_PID=$!
 sleep 3
-python3 test_relay.py
+
+RELAY_URL="http://127.0.0.1:$CLONE_RELAY_PORT" \
+CONSOLE_URL="http://127.0.0.1:$CLONE_CONSOLE_PORT" \
+RAT_RELAY_DB="$CLONE_DB" \
+  python3 test_relay.py
 TEST_RC=$?
 kill $RELAY_PID $CONSOLE_PID 2>/dev/null || true
+wait $RELAY_PID $CONSOLE_PID 2>/dev/null || true
 
 echo
 echo "==> Running the payload transport test from the clone"
 cd "$WORK/relay/harness"
+# The relay was just killed, so start a fresh one for the transport test.
+cd "$WORK/relay"
+RAT_RELAY_DB="$CLONE_DB" python3 relay.py --port "$CLONE_RELAY_PORT" \
+  > /tmp/clone_relay2.log 2>&1 &
+RELAY_PID2=$!
+sleep 3
+cd "$WORK/relay/harness"
 PAYLOAD_SRC="$WORK/android/app/src/main/java/com/gna/rat" \
-  bash run_transport_test.sh http://127.0.0.1:8443 demo-operator-token-change-me 2>&1 | tail -5
+  bash run_transport_test.sh "http://127.0.0.1:$CLONE_RELAY_PORT" \
+    demo-operator-token-change-me 2>&1 | tail -5
+TRANSPORT_RC=${PIPESTATUS[0]}
+kill $RELAY_PID2 2>/dev/null || true
+wait $RELAY_PID2 2>/dev/null || true
 
 echo
-if [ $RC -eq 0 ] && [ $TEST_RC -eq 0 ]; then
+if [ $RC -eq 0 ] && [ $TEST_RC -eq 0 ] && [ $TRANSPORT_RC -eq 0 ]; then
   echo "======================================================"
   echo "CLONE VERIFICATION PASSED"
   echo "A fresh clone builds the APK and passes the relay tests."
   echo "======================================================"
 else
-  echo "CLONE VERIFICATION FAILED"
+  echo "CLONE VERIFICATION FAILED (build=$RC relay=$TEST_RC transport=$TRANSPORT_RC)"
   exit 1
 fi

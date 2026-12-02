@@ -34,6 +34,14 @@ TOKEN = CONFIG["operator_token"]
 BIND_HOST = "127.0.0.1"
 BIND_PORT = CONFIG.get("console_port", 8080)
 
+# Environment overrides let two instances run side by side, which the clone
+# verification needs: it starts its own relay and console while the
+# developer's may already be holding the default ports.
+if os.environ.get("RAT_RELAY_URL"):
+    BASE = os.environ["RAT_RELAY_URL"]
+if os.environ.get("RAT_CONSOLE_PORT"):
+    BIND_PORT = int(os.environ["RAT_CONSOLE_PORT"])
+
 PAGE = r"""<!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>Operator Console</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">

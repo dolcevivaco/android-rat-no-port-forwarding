@@ -46,6 +46,11 @@ DB_PATH = os.path.join(HERE, CONFIG["db"])
 OPERATOR_TOKEN = CONFIG["operator_token"]
 POLL_INTERVAL = CONFIG["default_poll_interval"]
 ONLINE_WINDOW = CONFIG.get("online_window", 90)
+
+# Environment override so a second instance can run against its own
+# database, which the clone verification needs.
+if os.environ.get("RAT_RELAY_DB"):
+    DB_PATH = os.environ["RAT_RELAY_DB"]
 STALE_DEVICE_SECONDS = CONFIG.get("stale_device_seconds", 3600)
 
 # Device ids allowed to join this relay. An empty list means "accept any
