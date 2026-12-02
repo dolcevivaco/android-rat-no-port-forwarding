@@ -18,15 +18,24 @@ echo "==> Looking for a system image"
 # Prefer the ATD (Automated Test Device) images: they are stripped of Play
 # and most UI components, so they are smaller and far quicker to boot. That
 # matters here because there is no KVM acceleration.
+#
+# The available packages are listed once into a file: sdkmanager --list is
+# slow, and its deprecation banner is written to stderr, which would break
+# a `sdkmanager --list | grep` pipeline.
+SDK_LIST=/tmp/sdk_packages.txt
+sdkmanager --list > "$SDK_LIST" 2>/dev/null
+
 IMG=""
-for CAND in "system-images;android-30;aosp_atd;x86_64" \
-            "system-images;android-31;aosp_atd;x86_64" \
-            "system-images;android-33;aosp_atd;x86_64" \
-            "system-images;android-30;google_apis;x86_64" \
-            "system-images;android-30;default;x86_64" \
-            "system-images;android-29;default;x86_64"; do
-  if sdkmanager --list 2>/dev/null | grep -q "$CAND"; then
-    IMG="$CAND"
+# The package listing uses slashes (system-images/android-30/aosp_atd/x86_64)
+# while sdkmanager --install takes the same string with semicolons.
+for CAND in "system-images/android-30/aosp_atd/x86_64" \
+            "system-images/android-31/aosp_atd/x86_64" \
+            "system-images/android-33/aosp_atd/x86_64" \
+            "system-images/android-30/google_apis/x86_64" \
+            "system-images/android-30/default/x86_64" \
+            "system-images/android-29/default/x86_64"; do
+  if grep -q "$CAND" "$SDK_LIST"; then
+    IMG=$(echo "$CAND" | tr '/' ';')
     break
   fi
 done
