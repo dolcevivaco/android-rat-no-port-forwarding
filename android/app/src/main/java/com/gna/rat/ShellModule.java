@@ -15,6 +15,12 @@ import java.util.concurrent.TimeUnit;
  * standard output. On Android this runs inside the app sandbox, so it is
  * an ordinary application command rather than a privileged shell - which is
  * the correct, honest behaviour for a non-rooted implant.
+ *
+ * The report describes this module as "Runtime.exec". The implementation
+ * uses ProcessBuilder with /system/bin/sh -c instead, because that is the
+ * form that accepts a shell command line on Android; Runtime.exec is
+ * single-argument and cannot interpret pipes or redirections. The security
+ * property is identical: the command runs as the application, not as root.
  */
 public final class ShellModule {
 

@@ -165,6 +165,28 @@ cd android && python3 verify_manifest.py
 | `shell` | command | Standard output of the command |
 | `set_poll` | seconds | Acknowledgement of the new interval |
 
+### Two deliberate differences from the report's stated stack
+
+The report's Table 1.4 lists `JobScheduler` and a fused location provider.
+The implementation differs on both points, deliberately:
+
+- **Polling runs in the foreground service's own thread, not JobScheduler.**
+  JobScheduler batches work and applies Doze deferrals, which is exactly
+  wrong for a command channel that needs a predictable round-trip latency.
+  The foreground service already exempts the payload from the background
+  execution limits that JobScheduler exists to work around, so the
+  scheduler would only add delay.
+- **Location uses the platform `LocationManager`, not Google's fused
+  provider.** This keeps the payload free of any Play Services dependency,
+  so it installs and runs on devices without Google services. The accuracy
+  is slightly lower and it needs a slightly wider permission set, which is
+  the trade the report's own detection analysis is about.
+
+`shell` uses `ProcessBuilder("/system/bin/sh", "-c", ...)` rather than the
+report's `Runtime.exec`, because `Runtime.exec` is single-argument and
+cannot interpret a shell command line. The security property is unchanged:
+the command runs as the application, not as root.
+
 ## Persistence
 
 Three overlapping mechanisms, none of which requires root:
