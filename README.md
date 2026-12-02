@@ -168,12 +168,29 @@ Three overlapping mechanisms, none of which requires root:
 
 ## Security posture
 
-- The relay's `/op/*` endpoints require the operator token.
+- The relay's `/op/*` endpoints require the operator token. Verified: no
+  token gives HTTP 403, a wrong token gives HTTP 403, the right token gives
+  HTTP 200.
 - The relay carries a device allow-list (`allowed_devices` in `config.json`),
   so an arbitrary device cannot register itself and start receiving commands.
-- The console binds to `127.0.0.1` only.
+- The console binds to `127.0.0.1` only, so no port on the operator machine
+  is reachable from any network.
 - The payload never listens; it only makes outbound requests.
 - A result is destroyed on the relay only after the operator has rendered it.
+  A result that arrives while no browser tab is open is re-offered rather
+  than lost.
+
+### Before any real deployment
+
+The shipped configuration is a placeholder and is not safe to expose:
+
+1. Replace `operator_token` in `relay/config.json` with a real secret, and
+   use the same value in the phone's setup screen and the console's config.
+2. Populate `allowed_devices` with the device id the phone registers with.
+3. Terminate TLS in front of the relay. The Android payload sets
+   `usesCleartextTraffic="false"`, so it will refuse plain HTTP.
+4. Build with a real signing key. The shipped build uses the Android debug
+   key, which is public.
 
 ## Scope and intended use
 
