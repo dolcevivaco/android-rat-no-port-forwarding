@@ -72,6 +72,17 @@ fi
 log "Starting the relay and the console"
 cd "$HERE/relay"
 
+# A port already in use would otherwise produce a traceback from the
+# server and a confusing failure later.
+for P in 8443 8080; do
+  if ss -tln 2>/dev/null | grep -qE ":$P\b"; then
+    echo "error: port $P is already in use."
+    echo "       Stop whatever is listening on it, or change relay_port and"
+    echo "       console_port in relay/config.json."
+    exit 1
+  fi
+done
+
 if [ "$LAN" = "1" ]; then
   LAN_IP=$(hostname -I | awk '{print $1}')
   echo "    binding the relay to 0.0.0.0 (LAN IP $LAN_IP)"
