@@ -50,6 +50,8 @@ That is what removes the port-forwarding requirement.
 | `relay/test_relay.py` | Functional regression tests for the relay and console |
 | `relay/harness/` | Host-side client that speaks the payload's wire protocol |
 | `DEPLOYMENT.md` | Putting the relay on a public host and connecting a handset |
+| `GITHUB_SETUP.md` | Publishing this repository, and the two permission traps |
+| `android/BUILD_ENVIRONMENT.md` | Toolchain layout and the build gotchas |
 
 ## Why the architecture exists
 
