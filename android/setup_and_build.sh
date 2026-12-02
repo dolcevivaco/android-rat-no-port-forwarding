@@ -10,7 +10,7 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TOOLCHAIN_DIR="${TOOLCHAIN_DIR:-$HERE/toolchain}"
+TOOLCHAIN_DIR="${TOOLCHAIN_DIR:-$HERE/../toolchain}"
 cd "$HERE"
 
 log() { echo; echo "==> $*"; }

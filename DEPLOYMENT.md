@@ -81,12 +81,57 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 On the handset:
 
 1. Open "Device Agent".
-2. Enter the relay URL (`https://relay.example.com`) and the operator token.
+2. Enter the relay URL and the operator token.
 3. Tap **Grant permissions** and accept everything.
 4. Tap **Activate device administrator** and confirm.
 5. Tap **Start agent service**.
 
 The device appears in the console's device list within one poll interval.
+
+### Where the two values come from
+
+**The operator token** is the `operator_token` field in `relay/config.json`.
+The same value goes on the phone and in the console's config. Change it
+before any deployment - the shipped value is a placeholder.
+
+**The relay URL** depends on where the relay is running:
+
+| Where the relay is | URL to enter on the phone |
+|---|---|
+| On the same machine as the console | `http://127.0.0.1:8443` |
+| On the same LAN as the phone | `http://<the machine's LAN IP>:8443` |
+| On a public cloud host | `https://relay.example.com` |
+
+Get the LAN IP with:
+
+```bash
+hostname -I | awk '{print $1}'
+```
+
+### Testing over a LAN without TLS
+
+For a quick test against a relay on the same Wi-Fi, the relay has to listen
+on more than loopback, and the payload has to be allowed to speak cleartext
+to it:
+
+```bash
+# Terminal 1 - the relay, reachable from the phone
+cd relay
+python3 relay.py --host 0.0.0.0 --port 8443
+
+# Terminal 2 - the console, still loopback-only
+RAT_RELAY_URL=http://<LAN IP>:8443 python3 console.py
+```
+
+The payload's `network_security_config.xml` permits cleartext HTTP only for
+private and loopback ranges - `127.0.0.1`, `10.0.0.0/8`, `172.16.0.0/12`,
+`192.168.0.0/16` and `100.64.0.0/10` - plus the emulator's `10.0.2.2`
+alias. A public hostname still has to use TLS, so a deployment that points
+at a public address over HTTP fails loudly instead of leaking traffic.
+
+Note that the relay's own `config.json` keeps `relay_host` as `127.0.0.1`.
+The `--host` flag overrides it for that run, so the committed configuration
+stays safe by default.
 
 ## 4. Verifying the deployment
 

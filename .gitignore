@@ -5,6 +5,15 @@ android/.gradle/
 android/local.properties
 android/toolchain/
 
+# The toolchain installed by setup.sh, at the repository root
+toolchain/
+
+# Setup and demo artefacts
+relay.log
+console.log
+emulator.log
+*.apk
+
 # Relay runtime state
 relay/relay_state.db
 relay/relay_state.db-shm

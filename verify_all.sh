@@ -59,10 +59,18 @@ check "the right token is accepted" $?
 
 echo
 echo "=== 3. the relay and console bind to loopback only ==="
-if ss -tln 2>/dev/null | grep -E ":(8443|8080|$RELAY_PORT|$CONSOLE_PORT)\b" | grep -qv "127.0.0.1"; then
-  check "no externally-bound listener" 1 "found one"
+# The console is the component that must never be reachable from a
+# network: it holds the operator credential and serves the UI. The relay
+# is the one public endpoint by design, and is started here on loopback.
+if ss -tln 2>/dev/null | grep -E ":($CONSOLE_PORT)\b" | grep -qv "127.0.0.1"; then
+  check "the console is bound to loopback only" 1 "found an external listener"
 else
-  check "no externally-bound listener" 0
+  check "the console is bound to loopback only" 0
+fi
+if ss -tln 2>/dev/null | grep -E ":($RELAY_PORT)\b" | grep -qv "127.0.0.1"; then
+  check "the relay is bound to loopback only" 1 "found an external listener"
+else
+  check "the relay is bound to loopback only" 0
 fi
 
 echo

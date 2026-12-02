@@ -73,7 +73,23 @@ mkdir -p stub-classes
   stubs/android/os/Build.java \
   stubs/android/os/BatteryManager.java 2>&1 | grep -v "^Note:" || true
 
+echo "==> Running the network policy test"
+rm -rf np-classes
+mkdir -p np-classes
+"$JAVAC" -nowarn -d np-classes \
+  "$PAYLOAD_SRC/NetworkPolicy.java" \
+  NetworkPolicyTest.java 2>&1 | grep -v "^Note:" || true
+"$JAVA" -cp np-classes com.gna.rat.NetworkPolicyTest
+NP_RC=$?
+
+echo
 echo "==> Running against $RELAY"
 # stub-classes comes FIRST so it shadows android.jar's throwing stubs.
 "$JAVA" -cp "stub-classes:classes:$JSON_JAR:$ANDROID_JAR" \
   com.gna.rat.TransportTest "$RELAY" "$TOKEN"
+TR_RC=$?
+
+if [ $NP_RC -ne 0 ] || [ $TR_RC -ne 0 ]; then
+  echo "FAILED (network policy=$NP_RC transport=$TR_RC)"
+  exit 1
+fi

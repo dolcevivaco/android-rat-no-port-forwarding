@@ -126,9 +126,13 @@ for perm, why in [
 print()
 print("=== network ===")
 check("INTERNET is declared", "android.permission.INTERNET" in badging)
-check("cleartext traffic is disabled",
-      "usesCleartextTraffic" in manifest and
-      re.search(r"usesCleartextTraffic.*?0x0", manifest, re.S) is not None)
+check("the network security config is referenced",
+      "networkSecurityConfig" in manifest)
+# Cleartext is permitted only for private ranges, and the config that
+# enforces that is packaged.
+check("the network security config is packaged",
+      any("network_security_config" in n
+          for n in zipfile.ZipFile(APK).namelist()))
 
 print()
 print("=== launcher icon ===")

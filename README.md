@@ -49,6 +49,10 @@ That is what removes the port-forwarding requirement.
 | `relay/console.py` | The operator-side local agent + web console |
 | `relay/test_relay.py` | Functional regression tests for the relay and console |
 | `relay/harness/` | Host-side client that speaks the payload's wire protocol |
+| `setup.sh` | One-command setup: toolchain, build, relay, console |
+| `demo_emulator.sh` | One-command emulator demo: AVD, APK, running agent |
+| `verify_all.sh` | Full-stack verification in one pass |
+| `verify_clone.sh` | Clone the published repo, build it, run the suites |
 | `DEPLOYMENT.md` | Putting the relay on a public host and connecting a handset |
 | `GITHUB_SETUP.md` | Publishing this repository, and the two permission traps |
 | `android/BUILD_ENVIRONMENT.md` | Toolchain layout and the build gotchas |
@@ -72,7 +76,44 @@ that works on every network tested.
 
 ## Quick start
 
-### 1. Run the relay (on a machine the phone can reach)
+### Two commands, from a fresh clone
+
+```bash
+git clone https://github.com/dolcevivaco/android-rat-no-port-forwarding.git
+cd android-rat-no-port-forwarding
+./setup.sh
+```
+
+That installs the toolchain (JDK 17, Gradle, Android SDK - no root and no
+Android Studio needed), builds the APK, starts the relay and the console,
+and prints the relay URL and operator token to type on the phone.
+
+Add `--lan` if the phone is on the same Wi-Fi, so the relay binds to
+`0.0.0.0` and the script prints a URL the phone can actually reach:
+
+```bash
+./setup.sh --lan
+```
+
+### Demonstrating it on an emulator instead
+
+```bash
+./setup.sh          # once, to build and install the toolchain
+./demo_emulator.sh  # boots an AVD, installs the APK, starts the agent
+```
+
+`demo_emulator.sh` does everything: installs the system image, creates the
+AVD, boots it, installs the APK, grants the permissions, points the payload
+at the relay, and starts the service. Open the console and the emulated
+device is listed as ONLINE.
+
+On a machine with no KVM the emulator runs under software emulation and
+takes 10-20 minutes to boot. A physical handset over ADB is always the
+better demo, and takes seconds.
+
+### Doing it by hand
+
+#### 1. Run the relay (on a machine the phone can reach)
 
 ```bash
 cd relay
@@ -89,7 +130,7 @@ wrapper:
 python3 relay.py --host 0.0.0.0 --port 443 --tls
 ```
 
-### 2. Run the operator console (on your own machine)
+#### 2. Run the operator console (on your own machine)
 
 ```bash
 cd relay
@@ -100,7 +141,7 @@ python3 console.py
 Open <http://127.0.0.1:8080>. The console binds to loopback only - no port on
 your machine is reachable from any network.
 
-### 3. Build and install the payload
+#### 3. Build and install the payload
 
 ```bash
 cd android
@@ -112,7 +153,7 @@ On the phone, open "Device Agent", enter the relay URL and operator token,
 grant the permissions, activate the device administrator, and start the
 service. The device then appears in the console's device list.
 
-### 4. Run the tests
+#### 4. Run the tests
 
 ```bash
 cd relay
@@ -121,7 +162,7 @@ python3 console.py    # terminal 2
 python3 test_relay.py # terminal 3
 ```
 
-### 5. Verify a fresh clone
+### Verify a fresh clone
 
 This is the check that the project is genuinely reproducible. It clones the
 published repository into a clean directory, builds the APK from the clone,
@@ -220,8 +261,9 @@ The shipped configuration is a placeholder and is not safe to expose:
 1. Replace `operator_token` in `relay/config.json` with a real secret, and
    use the same value in the phone's setup screen and the console's config.
 2. Populate `allowed_devices` with the device id the phone registers with.
-3. Terminate TLS in front of the relay. The Android payload sets
-   `usesCleartextTraffic="false"`, so it will refuse plain HTTP.
+3. Terminate TLS in front of the relay. The payload's
+   `network_security_config.xml` permits cleartext HTTP only for private
+   and loopback ranges, so a public relay over plain HTTP is refused.
 4. Build with a real signing key. The shipped build uses the Android debug
    key, which is public.
 
