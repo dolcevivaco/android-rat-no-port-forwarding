@@ -1,0 +1,28 @@
+# Build outputs
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+android/toolchain/
+
+# Relay runtime state
+relay/relay_state.db
+relay/relay_state.db-shm
+relay/relay_state.db-wal
+relay/__pycache__/
+*.pyc
+
+# TLS material - never commit private keys
+*.pem
+*.key
+*.crt
+!android/app/src/main/res/xml/*.xml
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db

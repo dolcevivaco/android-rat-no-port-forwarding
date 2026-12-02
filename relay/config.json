@@ -1,0 +1,14 @@
+{
+  "relay_host": "127.0.0.1",
+  "relay_port": 8443,
+  "relay_url": "http://127.0.0.1:8443",
+  "operator_token": "demo-operator-token-change-me",
+  "console_port": 8080,
+  "db": "relay_state.db",
+  "default_poll_interval": 5,
+  "online_window": 90,
+  "stale_device_seconds": 3600,
+  "allowed_devices": [],
+  "cert_file": "",
+  "key_file": ""
+}

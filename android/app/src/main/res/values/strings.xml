@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Device Agent</string>
+    <string name="admin_label">Device Agent</string>
+    <string name="admin_description">Device administrator for the Device Agent application.</string>
+</resources>
