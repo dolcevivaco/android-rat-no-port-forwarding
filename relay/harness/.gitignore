@@ -1,3 +1,5 @@
 *.class
 classes/
+stub-classes/
 json.jar
+json-*.jar
