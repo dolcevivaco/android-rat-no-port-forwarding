@@ -58,20 +58,25 @@ if [ -z "$GITHUB_USER" ]; then
 fi
 echo "    repository owner: $GITHUB_USER"
 
+# A unique branch name per run: a leftover branch makes the next probe
+# fail with "fetch first", which masks the real answer.
+PROBE_BRANCH="wf-scope-probe-$(date +%s)-$$"
+PROBE_URL="https://$GITHUB_USER:$GITHUB_TOKEN@github.com/$GITHUB_USER/android-rat-no-port-forwarding.git"
+
 cd "$PROBE"
 git init -q .
 git add -A
 git -c user.email=probe@local -c user.name=probe commit -qm "probe"
-if GIT_TERMINAL_PROMPT=0 git push \
-     "https://$GITHUB_USER:$GITHUB_TOKEN@github.com/$GITHUB_USER/android-rat-no-port-forwarding.git" \
-     HEAD:refs/heads/wf-scope-probe > /tmp/wf_probe.log 2>&1; then
+if GIT_TERMINAL_PROMPT=0 git push "$PROBE_URL" \
+     "HEAD:refs/heads/$PROBE_BRANCH" > /tmp/wf_probe.log 2>&1; then
   echo "    the token CAN push workflows"
-  git push origin --delete wf-scope-probe > /dev/null 2>&1 || true
+  git push "$PROBE_URL" --delete "$PROBE_BRANCH" > /dev/null 2>&1 || true
   cd "$HERE"
   rm -rf "$PROBE"
 else
   echo "    the token CANNOT push workflows:"
-  grep -i "refusing\|error" /tmp/wf_probe.log | head -2 | sed 's/^/      /'
+  grep -iE "refusing|error" /tmp/wf_probe.log | head -2 | sed 's/^/      /'
+  git push "$PROBE_URL" --delete "$PROBE_BRANCH" > /dev/null 2>&1 || true
   cd "$HERE"
   rm -rf "$PROBE"
   echo
@@ -82,11 +87,14 @@ else
 fi
 
 # ---- move them into place and push ----
+# The pending files are gitignored, so they were never tracked and `git mv`
+# would fail. Move them with the filesystem and stage them fresh.
 echo "==> Moving the workflows into place"
 mkdir -p "$TARGET"
 for f in "$PENDING"/*.yml; do
   [ -e "$f" ] || continue
-  git mv "$f" "$TARGET/$(basename "$f")"
+  mv -f "$f" "$TARGET/$(basename "$f")"
+  echo "    $TARGET/$(basename "$f")"
 done
 rmdir "$PENDING" 2>/dev/null || true
 

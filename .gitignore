@@ -27,7 +27,8 @@ relay/__pycache__/
 *.crt
 !android/app/src/main/res/xml/*.xml
 
-# GitHub workflow files awaiting a token with the 'workflow' scope
+# GitHub workflow files awaiting a token with the 'workflow' scope.
+# publish_workflows.sh moves them into .github/workflows/ once it has it.
 .github/workflows-pending-scope/
 
 # IDE
