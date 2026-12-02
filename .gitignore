@@ -18,6 +18,9 @@ relay/__pycache__/
 *.crt
 !android/app/src/main/res/xml/*.xml
 
+# GitHub workflow files awaiting a token with the 'workflow' scope
+.github/workflows-pending-scope/
+
 # IDE
 .idea/
 .vscode/
