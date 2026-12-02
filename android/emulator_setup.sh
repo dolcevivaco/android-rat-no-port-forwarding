@@ -55,6 +55,9 @@ echo "no" | avdmanager delete avd -n "$AVD_NAME" 2>/dev/null || true
 echo "no" | avdmanager create avd -n "$AVD_NAME" -k "$IMG" -d pixel_6 --force 2>&1 | tail -3
 
 echo "==> Starting the emulator (software rendering, no KVM)"
+# Without KVM the emulator needs an explicit opt-in for TCG software
+# emulation; it refuses to start with "-accel off" otherwise.
+export ANDROID_I_WANT_MY_TCG=yes
 nohup emulator -avd "$AVD_NAME" \
   -no-window -no-audio -no-boot-anim \
   -gpu swiftshader_indirect -no-snapshot \
