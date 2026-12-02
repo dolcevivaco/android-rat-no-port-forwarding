@@ -119,6 +119,27 @@ python3 console.py    # terminal 2
 python3 test_relay.py # terminal 3
 ```
 
+### 5. Verify a fresh clone
+
+This is the check that the project is genuinely reproducible. It clones the
+published repository into a clean directory, builds the APK from the clone,
+and runs both test suites:
+
+```bash
+./verify_clone.sh
+```
+
+Two more suites exercise the device side without a handset:
+
+```bash
+# Drives the payload's OWN RelayTransport class against a live relay
+cd relay/harness
+./run_transport_test.sh http://127.0.0.1:8443 <operator-token>
+
+# Compiles every payload source against android.jar in seconds
+cd android && ./compile_check.sh
+```
+
 ## Command set
 
 | Command | Argument | Returns |
