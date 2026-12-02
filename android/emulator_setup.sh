@@ -15,11 +15,16 @@ echo "==> Installing emulator package"
 sdkmanager --install "emulator" 2>&1 | tail -3
 
 echo "==> Looking for a system image"
-# Prefer x86_64 (fastest even without KVM). Fall back to what is available.
+# Prefer the ATD (Automated Test Device) images: they are stripped of Play
+# and most UI components, so they are smaller and far quicker to boot. That
+# matters here because there is no KVM acceleration.
 IMG=""
-for CAND in "system-images;android-30;google_apis;x86_64" \
+for CAND in "system-images;android-30;aosp_atd;x86_64" \
+            "system-images;android-31;aosp_atd;x86_64" \
+            "system-images;android-33;aosp_atd;x86_64" \
+            "system-images;android-30;google_apis;x86_64" \
             "system-images;android-30;default;x86_64" \
-            "system-images;android-33;google_apis;x86_64"; do
+            "system-images;android-29;default;x86_64"; do
   if sdkmanager --list 2>/dev/null | grep -q "$CAND"; then
     IMG="$CAND"
     break
