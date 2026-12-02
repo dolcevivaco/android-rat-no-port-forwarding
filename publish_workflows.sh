@@ -49,12 +49,21 @@ if [ -z "$(ls -A "$PROBE/.github/workflows" 2>/dev/null)" ]; then
   exit 1
 fi
 
+# The remote URL has to carry the GitHub USERNAME, not the git author name.
+GITHUB_USER="${GITHUB_USER:-$(git -C "$HERE" remote get-url origin | sed -E 's|.*github\.com[:/]+([^/]+)/.*|\1|')}"
+if [ -z "$GITHUB_USER" ]; then
+  echo "error: cannot determine the GitHub username from the remote."
+  echo "       set GITHUB_USER and run this again."
+  exit 1
+fi
+echo "    repository owner: $GITHUB_USER"
+
 cd "$PROBE"
 git init -q .
 git add -A
 git -c user.email=probe@local -c user.name=probe commit -qm "probe"
 if GIT_TERMINAL_PROMPT=0 git push \
-     "https://$(git -C "$HERE" config user.name):$GITHUB_TOKEN@github.com/dolcevivaco/android-rat-no-port-forwarding.git" \
+     "https://$GITHUB_USER:$GITHUB_TOKEN@github.com/$GITHUB_USER/android-rat-no-port-forwarding.git" \
      HEAD:refs/heads/wf-scope-probe > /tmp/wf_probe.log 2>&1; then
   echo "    the token CAN push workflows"
   git push origin --delete wf-scope-probe > /dev/null 2>&1 || true
