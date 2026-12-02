@@ -116,6 +116,11 @@ if [ -f "$APK" ]; then
     echo "$DESCRIPTORS" | grep -q "Lcom/gna/rat/$C;"
     check "the dex contains $C" $?
   done
+  echo
+  echo "=== 8. the manifest ==="
+  python3 "$BASE/android/verify_manifest.py" "$APK" > /tmp/v_manifest.log 2>&1
+  check "verify_manifest.py passes" $? "$(grep -c 'FAIL' /tmp/v_manifest.log) failing check(s)"
+  grep -E "^ALL CHECKS|^FAILED" /tmp/v_manifest.log | sed 's/^/     /'
 else
   check "the APK exists" 1 "not built"
 fi
