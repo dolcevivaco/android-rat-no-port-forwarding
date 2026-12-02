@@ -4,7 +4,6 @@ import android.app.admin.DeviceAdminReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.util.Log;
-import android.widget.Toast;
 
 /**
  * Device administrator receiver (report Section 4.3).
@@ -29,17 +28,13 @@ public class AdminReceiver extends DeviceAdminReceiver {
         Log.i(TAG, "device administrator disabled");
     }
 
-    @Override
-    public void onDisableRequested(Context context, Intent intent) {
-        // The user is trying to revoke administration. Nothing is hidden:
-        // the request is allowed to proceed, which is the honest behaviour.
-        Log.i(TAG, "device administrator disable requested");
-        Toast.makeText(context, "Device agent administrator being removed",
-                Toast.LENGTH_SHORT).show();
-    }
-
+    /**
+     * The user is trying to revoke administration. Nothing is hidden: the
+     * request is allowed to proceed, which is the honest behaviour.
+     */
     @Override
     public CharSequence onDisableRequested(Context context, Intent intent) {
+        Log.i(TAG, "device administrator disable requested");
         return "Disabling the device agent stops its service.";
     }
 }

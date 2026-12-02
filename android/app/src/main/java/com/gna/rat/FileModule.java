@@ -37,19 +37,19 @@ public final class FileModule {
         try {
             File dir = resolveDir(pathArg);
             if (dir == null) {
-                out.put("error", "path not accessible: " + pathArg);
+                Json.put(out, "error", "path not accessible: " + pathArg);
                 return out;
             }
             if (!dir.exists()) {
-                out.put("error", "no such directory: " + dir.getAbsolutePath());
+                Json.put(out, "error", "no such directory: " + dir.getAbsolutePath());
                 return out;
             }
             if (!dir.isDirectory()) {
-                out.put("error", "not a directory: " + dir.getAbsolutePath());
+                Json.put(out, "error", "not a directory: " + dir.getAbsolutePath());
                 return out;
             }
             if (!dir.canRead()) {
-                out.put("error", "permission denied: " + dir.getAbsolutePath());
+                Json.put(out, "error", "permission denied: " + dir.getAbsolutePath());
                 return out;
             }
 
@@ -68,21 +68,21 @@ public final class FileModule {
                         break;
                     }
                     JSONObject o = new JSONObject();
-                    o.put("name", f.getName());
-                    o.put("path", f.getAbsolutePath());
-                    o.put("dir", f.isDirectory());
-                    o.put("size", f.isDirectory() ? 0 : f.length());
-                    o.put("modified", f.lastModified());
-                    o.put("readable", f.canRead());
+                    Json.put(o, "name", f.getName());
+                    Json.put(o, "path", f.getAbsolutePath());
+                    Json.put(o, "dir", f.isDirectory());
+                    Json.put(o, "size", f.isDirectory() ? 0 : f.length());
+                    Json.put(o, "modified", f.lastModified());
+                    Json.put(o, "readable", f.canRead());
                     arr.put(o);
                     n++;
                 }
             }
-            out.put("path", dir.getAbsolutePath());
-            out.put("count", arr.length());
-            out.put("entries", arr);
+            Json.put(out, "path", dir.getAbsolutePath());
+            Json.put(out, "count", arr.length());
+            Json.put(out, "entries", arr);
         } catch (Throwable t) {
-            out.put("error", String.valueOf(t.getMessage()));
+            Json.put(out, "error", String.valueOf(t.getMessage()));
         }
         return out;
     }
@@ -91,24 +91,24 @@ public final class FileModule {
         JSONObject out = new JSONObject();
         try {
             if (pathArg == null || pathArg.trim().isEmpty()) {
-                out.put("error", "no path given");
+                Json.put(out, "error", "no path given");
                 return out;
             }
             File f = new File(pathArg.trim());
             if (!f.exists()) {
-                out.put("error", "no such file: " + pathArg);
+                Json.put(out, "error", "no such file: " + pathArg);
                 return out;
             }
             if (!f.isFile()) {
-                out.put("error", "not a regular file: " + pathArg);
+                Json.put(out, "error", "not a regular file: " + pathArg);
                 return out;
             }
             if (!f.canRead()) {
-                out.put("error", "permission denied: " + pathArg);
+                Json.put(out, "error", "permission denied: " + pathArg);
                 return out;
             }
             if (f.length() > MAX_DOWNLOAD) {
-                out.put("error", "file too large (" + f.length()
+                Json.put(out, "error", "file too large (" + f.length()
                         + " bytes, limit " + MAX_DOWNLOAD + ")");
                 return out;
             }
@@ -124,13 +124,13 @@ public final class FileModule {
                     off += r;
                 }
             }
-            out.put("path", f.getAbsolutePath());
-            out.put("size", data.length);
-            out.put("base64",
+            Json.put(out, "path", f.getAbsolutePath());
+            Json.put(out, "size", data.length);
+            Json.put(out, "base64",
                     android.util.Base64.encodeToString(data,
                             android.util.Base64.NO_WRAP));
         } catch (Throwable t) {
-            out.put("error", String.valueOf(t.getMessage()));
+            Json.put(out, "error", String.valueOf(t.getMessage()));
         }
         return out;
     }

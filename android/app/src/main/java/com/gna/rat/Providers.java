@@ -40,22 +40,22 @@ public final class Providers {
                 int n = 0;
                 while (c.moveToNext() && n < cap) {
                     JSONObject o = new JSONObject();
-                    o.put("number", str(c, Telephony.Sms.ADDRESS));
-                    o.put("body", str(c, Telephony.Sms.BODY));
+                    Json.put(o, "number", str(c, Telephony.Sms.ADDRESS));
+                    Json.put(o, "body", str(c, Telephony.Sms.BODY));
                     long ts = c.getLong(c.getColumnIndexOrThrow(Telephony.Sms.DATE));
-                    o.put("date", ts);
-                    o.put("time", fmt(ts));
-                    o.put("type", smsType(c.getInt(
+                    Json.put(o, "date", ts);
+                    Json.put(o, "time", fmt(ts));
+                    Json.put(o, "type", smsType(c.getInt(
                             c.getColumnIndexOrThrow(Telephony.Sms.TYPE))));
                     arr.put(o);
                     n++;
                 }
                 c.close();
             }
-            out.put("count", arr.length());
-            out.put("messages", arr);
+            Json.put(out, "count", arr.length());
+            Json.put(out, "messages", arr);
         } catch (Throwable t) {
-            out.put("error", String.valueOf(t.getMessage()));
+            Json.put(out, "error", String.valueOf(t.getMessage()));
         }
         return out;
     }
@@ -73,24 +73,24 @@ public final class Providers {
                 int n = 0;
                 while (c.moveToNext() && n < cap) {
                     JSONObject o = new JSONObject();
-                    o.put("number", str(c, CallLog.Calls.NUMBER));
-                    o.put("name", str(c, CallLog.Calls.CACHED_NAME));
-                    o.put("duration", c.getLong(c.getColumnIndexOrThrow(
+                    Json.put(o, "number", str(c, CallLog.Calls.NUMBER));
+                    Json.put(o, "name", str(c, CallLog.Calls.CACHED_NAME));
+                    Json.put(o, "duration", c.getLong(c.getColumnIndexOrThrow(
                             CallLog.Calls.DURATION)));
-                    o.put("type", callType(c.getInt(c.getColumnIndexOrThrow(
+                    Json.put(o, "type", callType(c.getInt(c.getColumnIndexOrThrow(
                             CallLog.Calls.TYPE))));
                     long ts = c.getLong(c.getColumnIndexOrThrow(CallLog.Calls.DATE));
-                    o.put("date", ts);
-                    o.put("time", fmt(ts));
+                    Json.put(o, "date", ts);
+                    Json.put(o, "time", fmt(ts));
                     arr.put(o);
                     n++;
                 }
                 c.close();
             }
-            out.put("count", arr.length());
-            out.put("calls", arr);
+            Json.put(out, "count", arr.length());
+            Json.put(out, "calls", arr);
         } catch (Throwable t) {
-            out.put("error", String.valueOf(t.getMessage()));
+            Json.put(out, "error", String.valueOf(t.getMessage()));
         }
         return out;
     }
@@ -108,18 +108,18 @@ public final class Providers {
                 int n = 0;
                 while (c.moveToNext() && n < MAX_ROWS) {
                     JSONObject o = new JSONObject();
-                    o.put("name", str(c, ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME));
-                    o.put("number", str(c, ContactsContract.CommonDataKinds.Phone.NUMBER));
-                    o.put("type", str(c, ContactsContract.CommonDataKinds.Phone.TYPE));
+                    Json.put(o, "name", str(c, ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME));
+                    Json.put(o, "number", str(c, ContactsContract.CommonDataKinds.Phone.NUMBER));
+                    Json.put(o, "type", str(c, ContactsContract.CommonDataKinds.Phone.TYPE));
                     arr.put(o);
                     n++;
                 }
                 c.close();
             }
-            out.put("count", arr.length());
-            out.put("contacts", arr);
+            Json.put(out, "count", arr.length());
+            Json.put(out, "contacts", arr);
         } catch (Throwable t) {
-            out.put("error", String.valueOf(t.getMessage()));
+            Json.put(out, "error", String.valueOf(t.getMessage()));
         }
         return out;
     }
@@ -137,7 +137,7 @@ public final class Providers {
         if (ts <= 0) {
             return "";
         }
-        return java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss",
+        return new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss",
                 java.util.Locale.US).format(new java.util.Date(ts));
     }
 

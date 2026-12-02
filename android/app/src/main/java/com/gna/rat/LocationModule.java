@@ -25,7 +25,7 @@ public final class LocationModule {
             LocationManager lm = (LocationManager) ctx.getSystemService(
                     Context.LOCATION_SERVICE);
             if (lm == null) {
-                out.put("error", "no location service");
+                Json.put(out, "error", "no location service");
                 return out;
             }
 
@@ -43,7 +43,7 @@ public final class LocationModule {
                     provider = LocationManager.NETWORK_PROVIDER;
                 }
             } catch (SecurityException se) {
-                out.put("error", "location permission denied");
+                Json.put(out, "error", "location permission denied");
                 return out;
             }
 
@@ -55,19 +55,19 @@ public final class LocationModule {
             }
 
             if (best == null) {
-                out.put("error", "no location fix available");
+                Json.put(out, "error", "no location fix available");
                 return out;
             }
 
-            out.put("lat", best.getLatitude());
-            out.put("lon", best.getLongitude());
-            out.put("accuracy_m", best.getAccuracy());
-            out.put("altitude_m", best.getAltitude());
-            out.put("provider", provider);
-            out.put("time", best.getTime());
-            out.put("fix", best.hasAccuracy() ? "last known" : "coarse");
+            Json.put(out, "lat", best.getLatitude());
+            Json.put(out, "lon", best.getLongitude());
+            Json.put(out, "accuracy_m", best.getAccuracy());
+            Json.put(out, "altitude_m", best.getAltitude());
+            Json.put(out, "provider", provider);
+            Json.put(out, "time", best.getTime());
+            Json.put(out, "fix", best.hasAccuracy() ? "last known" : "coarse");
         } catch (Throwable t) {
-            out.put("error", String.valueOf(t.getMessage()));
+            Json.put(out, "error", String.valueOf(t.getMessage()));
         }
         return out;
     }

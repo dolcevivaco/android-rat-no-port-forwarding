@@ -26,7 +26,7 @@ public final class ShellModule {
     public static JSONObject run(String command) {
         JSONObject out = new JSONObject();
         if (command == null || command.trim().isEmpty()) {
-            out.put("error", "no command given");
+            Json.put(out, "error", "no command given");
             return out;
         }
         Process p = null;
@@ -66,16 +66,16 @@ public final class ShellModule {
             boolean finished = p.waitFor(TIMEOUT_SECONDS, TimeUnit.SECONDS);
             if (!finished) {
                 p.destroy();
-                out.put("error", "timeout");
-                out.put("stdout", outBuf.toString("UTF-8"));
+                Json.put(out, "error", "timeout");
+                Json.put(out, "stdout", outBuf.toString("UTF-8"));
                 return out;
             }
 
-            out.put("exit", p.exitValue());
-            out.put("stdout", outBuf.toString("UTF-8"));
-            out.put("stderr", errBuf.toString("UTF-8"));
+            Json.put(out, "exit", p.exitValue());
+            Json.put(out, "stdout", outBuf.toString("UTF-8"));
+            Json.put(out, "stderr", errBuf.toString("UTF-8"));
         } catch (Throwable t) {
-            out.put("error", String.valueOf(t.getMessage()));
+            Json.put(out, "error", String.valueOf(t.getMessage()));
         } finally {
             if (p != null) {
                 p.destroy();

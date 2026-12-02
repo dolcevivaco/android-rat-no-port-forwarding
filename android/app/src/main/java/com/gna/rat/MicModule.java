@@ -36,7 +36,7 @@ public final class MicModule {
                 dir = ctx.getFilesDir();
             }
             if (!dir.exists() && !dir.mkdirs()) {
-                out.put("error", "cannot create output directory");
+                Json.put(out, "error", "cannot create output directory");
                 return out;
             }
             outFile = new File(dir, "rat_audio_" + System.currentTimeMillis() + ".amr");
@@ -56,7 +56,7 @@ public final class MicModule {
             rec = null;
 
             if (!outFile.exists() || outFile.length() == 0) {
-                out.put("error", "recording produced no data");
+                Json.put(out, "error", "recording produced no data");
                 return out;
             }
 
@@ -72,14 +72,14 @@ public final class MicModule {
                     off += r;
                 }
             }
-            out.put("path", outFile.getAbsolutePath());
-            out.put("seconds", secs);
-            out.put("size", data.length);
-            out.put("format", "amr");
-            out.put("base64", android.util.Base64.encodeToString(data,
+            Json.put(out, "path", outFile.getAbsolutePath());
+            Json.put(out, "seconds", secs);
+            Json.put(out, "size", data.length);
+            Json.put(out, "format", "amr");
+            Json.put(out, "base64", android.util.Base64.encodeToString(data,
                     android.util.Base64.NO_WRAP));
         } catch (Throwable t) {
-            out.put("error", String.valueOf(t.getMessage()));
+            Json.put(out, "error", String.valueOf(t.getMessage()));
         } finally {
             if (rec != null) {
                 try {

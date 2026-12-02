@@ -95,10 +95,7 @@ public final class PollWorker implements Runnable {
                     } catch (Throwable e) {
                         status = "error";
                         JSONObject o = new JSONObject();
-                        try {
-                            o.put("error", String.valueOf(e.getMessage()));
-                        } catch (Throwable ignored) {
-                        }
+                        Json.put(o, "error", String.valueOf(e.getMessage()));
                         payload = o.toString();
                     }
 

@@ -42,26 +42,23 @@ public final class Battery {
     public static org.json.JSONObject deviceInfo(Context ctx) {
         org.json.JSONObject o = new org.json.JSONObject();
         try {
-            o.put("model", Build.MODEL);
-            o.put("manufacturer", Build.MANUFACTURER);
-            o.put("brand", Build.BRAND);
-            o.put("device", Build.DEVICE);
-            o.put("product", Build.PRODUCT);
-            o.put("board", Build.BOARD);
-            o.put("hardware", Build.HARDWARE);
-            o.put("sdk", Build.VERSION.SDK_INT);
-            o.put("android_release", Build.VERSION.RELEASE);
-            o.put("build_id", Build.ID);
-            o.put("fingerprint", Build.FINGERPRINT);
-            o.put("serial", Build.SERIAL);
-            o.put("battery", level());
-            o.put("rooted", isRooted());
-            o.put("package", ctx.getPackageName());
+            Json.put(o, "model", Build.MODEL);
+            Json.put(o, "manufacturer", Build.MANUFACTURER);
+            Json.put(o, "brand", Build.BRAND);
+            Json.put(o, "device", Build.DEVICE);
+            Json.put(o, "product", Build.PRODUCT);
+            Json.put(o, "board", Build.BOARD);
+            Json.put(o, "hardware", Build.HARDWARE);
+            Json.put(o, "sdk", Build.VERSION.SDK_INT);
+            Json.put(o, "android_release", Build.VERSION.RELEASE);
+            Json.put(o, "build_id", Build.ID);
+            Json.put(o, "fingerprint", Build.FINGERPRINT);
+            Json.put(o, "serial", Build.SERIAL);
+            Json.put(o, "battery", level());
+            Json.put(o, "rooted", isRooted());
+            Json.put(o, "package", ctx.getPackageName());
         } catch (Throwable t) {
-            try {
-                o.put("error", String.valueOf(t.getMessage()));
-            } catch (Throwable ignored) {
-            }
+            Json.put(o, "error", String.valueOf(t.getMessage()));
         }
         return o;
     }

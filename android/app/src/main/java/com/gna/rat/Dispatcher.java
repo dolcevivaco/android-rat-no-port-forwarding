@@ -84,17 +84,17 @@ public final class Dispatcher {
         try {
             int secs = intArg(cmdArg, 0);
             if (secs <= 0) {
-                out.put("error", "set_poll needs a positive interval");
+                Json.put(out, "error", "set_poll needs a positive interval");
                 return out;
             }
             int min = Math.max(1, secs);
             int max = Math.max(min, Config.pollMax(ctx));
             Config.setPollBounds(ctx, min, max);
-            out.put("poll_interval", min);
-            out.put("poll_max", max);
-            out.put("note", "interval applied to the transport");
+            Json.put(out, "poll_interval", min);
+            Json.put(out, "poll_max", max);
+            Json.put(out, "note", "interval applied to the transport");
         } catch (Throwable t) {
-            out.put("error", String.valueOf(t.getMessage()));
+            Json.put(out, "error", String.valueOf(t.getMessage()));
         }
         return out;
     }
@@ -112,10 +112,7 @@ public final class Dispatcher {
 
     private static JSONObject err(String message) {
         JSONObject o = new JSONObject();
-        try {
-            o.put("error", message);
-        } catch (Throwable ignored) {
-        }
+        Json.put(o, "error", message);
         return o;
     }
 }

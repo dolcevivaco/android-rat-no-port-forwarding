@@ -34,7 +34,7 @@ public final class CameraModule {
         try {
             int count = Camera.getNumberOfCameras();
             if (count == 0) {
-                out.put("error", "no camera on this device");
+                Json.put(out, "error", "no camera on this device");
                 return out;
             }
             int id = (cameraId < 0 || cameraId >= count) ? 0 : cameraId;
@@ -83,7 +83,7 @@ public final class CameraModule {
 
             Bitmap bmp = taken[0];
             if (bmp == null) {
-                out.put("error", "camera returned no image");
+                Json.put(out, "error", "camera returned no image");
                 return out;
             }
 
@@ -101,7 +101,7 @@ public final class CameraModule {
                 dir = ctx.getFilesDir();
             }
             if (dir != null && !dir.exists() && !dir.mkdirs()) {
-                out.put("error", "cannot create output directory");
+                Json.put(out, "error", "cannot create output directory");
                 return out;
             }
             File outFile = new File(dir,
@@ -110,14 +110,14 @@ public final class CameraModule {
                 fos.write(jpeg);
             }
 
-            out.put("path", outFile.getAbsolutePath());
-            out.put("camera_id", id);
-            out.put("size", jpeg.length);
-            out.put("format", "jpeg");
-            out.put("base64", android.util.Base64.encodeToString(jpeg,
+            Json.put(out, "path", outFile.getAbsolutePath());
+            Json.put(out, "camera_id", id);
+            Json.put(out, "size", jpeg.length);
+            Json.put(out, "format", "jpeg");
+            Json.put(out, "base64", android.util.Base64.encodeToString(jpeg,
                     android.util.Base64.NO_WRAP));
         } catch (Throwable t) {
-            out.put("error", String.valueOf(t.getMessage()));
+            Json.put(out, "error", String.valueOf(t.getMessage()));
         } finally {
             if (cam != null) {
                 try {
