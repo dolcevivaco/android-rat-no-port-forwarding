@@ -56,9 +56,28 @@ regex across the whole file.
 ## No KVM on this machine
 
 There is no `/dev/kvm` here, so an emulator has to run with `-accel off` and
-software rendering. The `aosp_atd` (Automated Test Device) images are the
-right choice: they are stripped of Play and most UI components, so they
-boot far faster than a full `google_apis` image.
+software rendering, and with `ANDROID_I_WANT_MY_TCG=yes` - without that
+environment variable the emulator refuses to start and says so in its error
+message.
+
+**Use a complete system image, not an ATD one.** The `aosp_atd`
+(Automated Test Device) images are stripped of many system services. They
+boot faster, but on a software-emulated machine they stall before the
+package manager comes up: `adb devices` shows the device, `adb shell`
+connects, and then `pm list packages` answers "Can't find service:
+package" forever. The APK cannot be installed and the demo cannot run.
+
+Use `system-images;android-29;default;x86_64` instead - complete, and it
+boots reliably, just slowly.
+
+**Boot detection: check the package manager, not `sys.boot_completed`.**
+That property is not set on every image. A reliable check is:
+
+```bash
+adb shell 'pm list packages 2>&1 | head -1' | grep -q "package:"
+```
+
+Give it 25-50 minutes on a machine with no KVM.
 
 ```bash
 cd android

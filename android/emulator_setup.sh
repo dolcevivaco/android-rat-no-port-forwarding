@@ -28,12 +28,13 @@ sdkmanager --list > "$SDK_LIST" 2>/dev/null
 IMG=""
 # The package listing uses slashes (system-images/android-30/aosp_atd/x86_64)
 # while sdkmanager --install takes the same string with semicolons.
-for CAND in "system-images/android-30/aosp_atd/x86_64" \
-            "system-images/android-31/aosp_atd/x86_64" \
-            "system-images/android-33/aosp_atd/x86_64" \
-            "system-images/android-30/google_apis/x86_64" \
+# A COMPLETE image, not an ATD one: the ATD images omit system services
+# and stall before the package manager comes up on a software-emulated
+# machine.
+for CAND in "system-images/android-29/default/x86_64" \
             "system-images/android-30/default/x86_64" \
-            "system-images/android-29/default/x86_64"; do
+            "system-images/android-30/google_apis/x86_64" \
+            "system-images/android-31/default/x86_64"; do
   if grep -q "$CAND" "$SDK_LIST"; then
     IMG=$(echo "$CAND" | tr '/' ';')
     break
@@ -63,6 +64,7 @@ nohup emulator -avd "$AVD_NAME" \
   -gpu swiftshader_indirect -no-snapshot \
   -accel off \
   -partition-size 2048 \
+  -memory 2048 \
   > /tmp/emulator.log 2>&1 &
 echo "emulator pid $!"
 
@@ -71,8 +73,10 @@ adb start-server 2>/dev/null
 BOOTED=0
 for i in $(seq 1 120); do
   if adb devices | grep -q "emulator-"; then
-    S=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
-    if [ "$S" = "1" ]; then
+    # The package manager answering is the reliable boot signal;
+    # sys.boot_completed is not set on every image.
+    OUT=$(adb shell 'pm list packages 2>&1 | head -1' 2>/dev/null | tr -d '\r')
+    if echo "$OUT" | grep -q "package:"; then
       echo "==> BOOTED after ~$((i*15))s"
       BOOTED=1
       break

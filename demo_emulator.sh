@@ -40,12 +40,15 @@ log "Installing the system image"
 # The package listing uses slashes; sdkmanager --install needs semicolons.
 SDK_LIST=/tmp/sdk_packages.txt
 sdkmanager --list > "$SDK_LIST" 2>/dev/null || true
+# A COMPLETE image, not an ATD one. The ATD (Automated Test Device)
+# images are stripped of system services, and on a software-emulated
+# machine they stall before the package manager comes up - so the APK
+# cannot be installed and the demo cannot run.
 IMG=""
-for CAND in "system-images/android-30/aosp_atd/x86_64" \
-            "system-images/android-31/aosp_atd/x86_64" \
-            "system-images/android-33/aosp_atd/x86_64" \
+for CAND in "system-images/android-29/default/x86_64" \
+            "system-images/android-30/default/x86_64" \
             "system-images/android-30/google_apis/x86_64" \
-            "system-images/android-29/default/x86_64"; do
+            "system-images/android-31/default/x86_64"; do
   if grep -q "$CAND" "$SDK_LIST"; then
     IMG=$(echo "$CAND" | tr '/' ';')
     break
@@ -73,17 +76,21 @@ emulator -avd "$AVD_NAME" \
   -gpu swiftshader_indirect -no-snapshot \
   -accel off \
   -partition-size 2048 \
+  -memory 2048 \
   > "$HERE/emulator.log" 2>&1 &
 EMU_PID=$!
 echo "    pid $EMU_PID"
 
 adb start-server 2>/dev/null || true
-echo "    waiting for boot (slow without KVM, 10-20 minutes)..."
+echo "    waiting for boot (slow without KVM, 10-30 minutes)..."
+# The reliable signal is the package manager answering, not
+# sys.boot_completed: on some images that property is never set, and on
+# a software-emulated machine the wait can outlast the property.
 BOOTED=0
-for i in $(seq 1 160); do
+for i in $(seq 1 200); do
   if adb devices | grep -q "emulator-"; then
-    S=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
-    if [ "$S" = "1" ]; then
+    OUT=$(adb shell 'pm list packages 2>&1 | head -1' 2>/dev/null | tr -d '\r')
+    if echo "$OUT" | grep -q "package:"; then
       echo "    booted after ~$((i*15))s"
       BOOTED=1
       break
@@ -92,7 +99,7 @@ for i in $(seq 1 160); do
   sleep 15
 done
 if [ "$BOOTED" != "1" ]; then
-  echo "error: the emulator did not boot in 40 minutes"
+  echo "error: the emulator did not boot in 50 minutes"
   tail -20 "$HERE/emulator.log"
   exit 1
 fi
