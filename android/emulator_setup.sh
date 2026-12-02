@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Install the emulator + a system image and try to boot an AVD.
+# No KVM here, so this uses software rendering and may be very slow.
+set -u
+ROOT=/mnt/d/androidtoolchain
+export ANDROID_HOME="$ROOT/android-sdk"
+export ANDROID_SDK_ROOT="$ROOT/android-sdk"
+export JAVA_HOME="$ROOT/jdk"
+export PATH="$JAVA_HOME/bin:$ROOT/gradle-8.7/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+
+AVD_HOME="$HOME/.cache/avd"
+mkdir -p "$AVD_HOME"
+
+echo "==> Installing emulator package"
+sdkmanager --install "emulator" 2>&1 | tail -3
+
+echo "==> Looking for a system image"
+# Prefer x86_64 (fastest even without KVM). Fall back to what is available.
+IMG=""
+for CAND in "system-images;android-30;google_apis;x86_64" \
+            "system-images;android-30;default;x86_64" \
+            "system-images;android-33;google_apis;x86_64"; do
+  if sdkmanager --list 2>/dev/null | grep -q "$CAND"; then
+    IMG="$CAND"
+    break
+  fi
+done
+
+if [ -z "$IMG" ]; then
+  echo "==> No x86_64 image found; listing what is available"
+  sdkmanager --list 2>/dev/null | grep "system-images" | head -20
+  exit 1
+fi
+
+echo "==> Installing $IMG"
+sdkmanager --install "$IMG" 2>&1 | tail -3
+
+echo "==> Creating the AVD"
+AVD_NAME="rat_test"
+echo "no" | avdmanager delete avd -n "$AVD_NAME" 2>/dev/null || true
+echo "no" | avdmanager create avd -n "$AVD_NAME" -k "$IMG" -d pixel_6 --force 2>&1 | tail -3
+
+echo "==> Starting the emulator (software rendering, no KVM)"
+nohup emulator -avd "$AVD_NAME" \
+  -no-window -no-audio -no-boot-anim \
+  -gpu swiftshader_indirect -no-snapshot \
+  -accel off \
+  -partition-size 2048 \
+  > /tmp/emulator.log 2>&1 &
+echo "emulator pid $!"
+
+echo "==> Waiting for boot (this can take a long time without KVM)"
+adb start-server 2>/dev/null
+BOOTED=0
+for i in $(seq 1 120); do
+  if adb devices | grep -q "emulator-"; then
+    S=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+    if [ "$S" = "1" ]; then
+      echo "==> BOOTED after ~$((i*15))s"
+      BOOTED=1
+      break
+    fi
+  fi
+  sleep 15
+done
+
+if [ "$BOOTED" != "1" ]; then
+  echo "==> DID NOT BOOT in 30 minutes"
+  tail -20 /tmp/emulator.log
+  exit 1
+fi
+
+echo "==> Device:"
+adb devices -l
+adb shell getprop ro.build.version.release
+adb shell getprop ro.build.version.sdk
