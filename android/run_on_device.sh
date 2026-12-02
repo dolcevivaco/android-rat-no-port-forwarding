@@ -22,12 +22,29 @@ if ! $ADB devices | grep -q "emulator-"; then
 fi
 
 echo "==> Installing $APK"
-$ADB install -r "$APK" 2>&1 | tail -5
+# Check the install: adb can report a failure in its output and still
+# exit 0, and every later step then fails for the wrong reason.
+INSTALL_OUT=$($ADB install -r "$APK" 2>&1)
+echo "$INSTALL_OUT" | tail -3 | sed 's/^/    /'
+if ! echo "$INSTALL_OUT" | grep -q "Success"; then
+  echo "error: the APK did not install."
+  echo "       If the device has not finished booting, wait and retry."
+  exit 1
+fi
+if ! $ADB shell pm list packages 2>&1 | grep -q "$PKG"; then
+  echo "error: $PKG is not in the package list after installing."
+  exit 1
+fi
 
 echo "==> Granting runtime permissions"
 for P in READ_SMS READ_CALL_LOG READ_CONTACTS ACCESS_FINE_LOCATION \
          ACCESS_COARSE_LOCATION CAMERA RECORD_AUDIO POST_NOTIFICATIONS; do
-  $ADB shell pm grant "$PKG" "android.permission.$P" 2>&1 | sed 's/^/    /'
+  OUT=$($ADB shell pm grant "$PKG" "android.permission.$P" 2>&1 | tr -d '\r')
+  if echo "$OUT" | grep -qiE "error|exception|not found|denied"; then
+    echo "    $P: NOT GRANTED ($OUT)"
+  else
+    echo "    $P: granted"
+  fi
 done
 
 echo "==> Writing the relay config into the app"

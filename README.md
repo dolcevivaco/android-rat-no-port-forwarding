@@ -51,6 +51,7 @@ That is what removes the port-forwarding requirement.
 | `relay/harness/` | Host-side client that speaks the payload's wire protocol |
 | `setup.sh` | One-command setup: toolchain, build, relay, console |
 | `demo_emulator.sh` | One-command emulator demo: AVD, APK, running agent |
+| `publish_workflows.sh` | Publish the CI workflows once the token has the scope |
 | `verify_all.sh` | Full-stack verification in one pass |
 | `verify_clone.sh` | Clone the published repo, build it, run the suites |
 | `DEPLOYMENT.md` | Putting the relay on a public host and connecting a handset |

