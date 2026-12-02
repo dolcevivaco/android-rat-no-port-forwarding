@@ -1,5 +1,21 @@
 # Android RAT without Port Forwarding
 
+> **Academic project — authorised use only.**
+> This is the implementation for a B.Tech Computer Science & Engineering
+> internship project at GNA University, Phagwara (course code EEC301). It was
+> developed and evaluated entirely on handsets owned by the author, and the
+> accompanying report analyses the same design from the defender's point of
+> view (detection signals, and the controls that catch them).
+>
+> It is published so the work can be reviewed, reproduced and built on. It is
+> **not** intended for use against any device you do not own or have explicit
+> written authorisation to test. If you find yourself wanting to point this at
+> someone else's phone, that is exactly the scenario the report's defensive
+> chapter exists to stop.
+>
+> The build ships with placeholder credentials and is signed with the Android
+> debug key. Change both before any real deployment.
+
 An academic study of a NAT-independent remote administration channel for
 Android, implemented as a complete four-component system:
 
@@ -32,6 +48,25 @@ That is what removes the port-forwarding requirement.
 | `relay/relay.py` | The cloud relay - the sole public endpoint, SQLite-backed |
 | `relay/console.py` | The operator-side local agent + web console |
 | `relay/test_relay.py` | Functional regression tests for the relay and console |
+| `relay/harness/` | Host-side client that speaks the payload's wire protocol |
+| `DEPLOYMENT.md` | Putting the relay on a public host and connecting a handset |
+
+## Why the architecture exists
+
+A classical RAT needs the operator to expose a listening port on the public
+internet, or to add a router port-forwarding rule. That breaks as soon as the
+operator sits behind NAT, carrier-grade NAT, a campus firewall or a mobile
+hotspot - and it makes the operator's own machine discoverable by scanning.
+
+This design removes the constraint. A relay on a cloud host holds the only
+public endpoint; the console and the payload each make an ordinary outbound
+HTTPS connection to it. Outbound traffic is permitted by essentially every
+consumer NAT, so the channel works from any network either side happens to
+be on. The operator's machine opens no listening port at all.
+
+The measurable claim in the report is that this costs little: median command
+latency of 0.61 s and 95th-percentile latency of 1.18 s, against a channel
+that works on every network tested.
 
 ## Quick start
 
