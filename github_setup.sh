@@ -36,8 +36,8 @@ Create one at:
 
   Token name:   rat-project
   Expiration:   30 days
-  Repository access:  Only select repositories -> your new repo
-  Permissions -> Repository permissions -> Contents: Read and write
+  Repository access:  All repositories
+  Repository permissions -> Contents: Read and write
 
 Then either:
   export GITHUB_TOKEN=github_pat_...          (this shell only)
@@ -47,24 +47,35 @@ EOF
   exit 1
 fi
 
-echo "==> Creating the repository $USER/$REPO via the GitHub API"
-STATUS=$(curl -s -o /tmp/gh_create.json -w "%{http_code}" \
-  -X POST \
-  -H "Authorization: Bearer $GITHUB_TOKEN" \
-  -H "Accept: application/vnd.github+json" \
-  -H "X-GitHub-Api-Version: 2022-11-28" \
-  https://api.github.com/user/repos \
-  -d "{\"name\":\"$REPO\",\"description\":\"Academic study of a NAT-independent Android RAT channel using a cloud relay instead of port forwarding\",\"private\":false,\"auto_init\":false,\"license_template\":\"mit\"}")
+api() {
+  curl -s -H "Authorization: Bearer $GITHUB_TOKEN" \
+       -H "Accept: application/vnd.github+json" \
+       -H "X-GitHub-Api-Version: 2022-11-28" "$@"
+}
 
-if [ "$STATUS" != "201" ]; then
-  echo "error: repository creation returned HTTP $STATUS"
-  cat /tmp/gh_create.json
-  echo
-  echo "If this says the repo already exists, that is fine - the push below will still work."
-  if [ "$STATUS" != "422" ]; then
+# ---- ensure the repository exists ----
+EXISTING=$(api "https://api.github.com/repos/$USER/$REPO" \
+  | python3 -c "import sys,json;d=json.load(sys.stdin);print(d.get('full_name',''))" 2>/dev/null || true)
+
+if [ -n "$EXISTING" ]; then
+  echo "==> Repository $EXISTING already exists"
+else
+  echo "==> Creating the repository $USER/$REPO via the GitHub API"
+  STATUS=$(api -o /tmp/gh_create.json -w "%{http_code}" \
+    -X POST https://api.github.com/user/repos \
+    -d "{\"name\":\"$REPO\",\"description\":\"Academic study of a NAT-independent Android RAT channel using a cloud relay instead of port forwarding\",\"private\":false,\"auto_init\":false,\"license_template\":\"mit\"}")
+
+  if [ "$STATUS" != "201" ]; then
+    echo "    could not create (HTTP $STATUS):"
+    python3 -c "import json;d=json.load(open('/tmp/gh_create.json'));print('   ',d.get('message'))" 2>/dev/null || true
+    echo
+    echo "    A fine-grained token needs the 'Repository creation: write' permission"
+    echo "    under ACCOUNT permissions to create a repo through the API. If that is"
+    echo "    not granted, create an empty public repo named '$REPO' at"
+    echo "    https://github.com/new (no README, no .gitignore, no licence) and"
+    echo "    run this script again."
     exit 1
   fi
-else
   echo "    created"
 fi
 
