@@ -200,8 +200,16 @@ check("no device rows older than 1h remain", stale_rows == 0,
 
 cd = console_get("/api/devices").get("devices", [])
 n_online = len([d for d in cd if d.get("online")])
-check("the console counts only online devices", n_online == 1,
-      "%d online" % n_online)
+# The offline fixture must not be counted. The absolute count depends on
+# whether other devices are attached, so assert the invariant rather than a
+# fixed number: the console's count must equal the relay's count, and the
+# offline device must be excluded from both.
+relay_online = len([d for d in devs if d.get("online")])
+check("the console and relay agree on the online count",
+      n_online == relay_online,
+      "console=%d relay=%d" % (n_online, relay_online))
+check("the console does not count the offline device as online",
+      not [d for d in cd if d["device_id"] == offline_id and d.get("online")])
 
 print("\n=== cleanup ===")
 db_exec("DELETE FROM devices WHERE device_id=?", (offline_id,))
